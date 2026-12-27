@@ -1,0 +1,535 @@
+===== ROUTES =====
+<?php
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\{HomeController,AppointmentController,HelpdeskController,AdminController};
+use App\Http\Middleware\AdminOnly;
+Route::get('/',[HomeController::class,'index'])->name('home');
+Route::post('/appointments',[AppointmentController::class,'store'])->middleware('throttle:10,1')->name('appointments.store');
+Route::post('/helpdesk',[HelpdeskController::class,'store'])->middleware('throttle:10,1')->name('helpdesk.store');
+Route::get('/admin/login',[AdminController::class,'login'])->name('admin.login');
+Route::post('/admin/login',[AdminController::class,'authenticate'])->middleware('throttle:5,1')->name('admin.authenticate');
+Route::middleware([AdminOnly::class])->prefix('admin')->name('admin.')->group(function(){Route::get('/',[AdminController::class,'dashboard'])->name('dashboard');Route::post('/logout',[AdminController::class,'logout'])->name('logout');Route::patch('/appointments/{appointment}',[AdminController::class,'appointmentStatus'])->name('appointments.status');Route::patch('/helpdesk/{helpdeskRequest}',[AdminController::class,'helpdeskStatus'])->name('helpdesk.status');Route::post('/fees',[AdminController::class,'feeStore'])->name('fees.store');Route::delete('/fees/{fee}',[AdminController::class,'feeDelete'])->name('fees.delete');});
+===== DOCTOR CONTROLLER =====
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+
+class DoctorController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index()
+    {
+        //
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        //
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        //
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(string $id)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(string $id)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, string $id)
+    {
+        //
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(string $id)
+    {
+        //
+    }
+}
+===== CLINIC CONTROLLER =====
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+
+class ClinicProfileController extends Controller
+{
+    //
+}
+===== SERVICE CONTROLLER =====
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+
+class ServiceController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index()
+    {
+        //
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        //
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        //
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(string $id)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(string $id)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, string $id)
+    {
+        //
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(string $id)
+    {
+        //
+    }
+}
+===== DOCTOR MODEL =====
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Doctor extends Model
+{
+    //
+}
+===== ADMIN DASHBOARD =====
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>VioraCare Admin Dashboard</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5faf7;
+            color: #183b37;
+            margin: 0;
+            padding: 25px;
+        }
+
+        .wrap {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .btn, button {
+            background: #08776b;
+            color: white;
+            border: 0;
+            border-radius: 8px;
+            padding: 11px 15px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e1ebe5;
+            border-radius: 14px;
+            padding: 20px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: #e2f4e9;
+            padding: 22px;
+            border-radius: 12px;
+            min-width: 190px;
+            flex: 1;
+        }
+
+        .stat h2 {
+            font-size: 30px;
+            margin: 8px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #e8eee9;
+            font-size: 14px;
+        }
+
+        input, select {
+            padding: 10px;
+            border: 1px solid #dce8df;
+            border-radius: 7px;
+            margin: 5px;
+        }
+
+        .inline { display: inline-flex; gap: 5px; }
+
+        .success { color: #087b56; }
+        .error { color: #b42318; }
+
+        @media(max-width:600px) {
+            body { padding: 12px; }
+            .top h1 { font-size: 23px; }
+            .card { padding: 12px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="wrap">
+
+    <div class="top">
+        <h1>VioraCare Admin Dashboard</h1>
+
+        <div>
+            <a class="btn" href="{{ route('home') }}">
+                View Website
+            </a>
+
+            <form class="inline" method="POST"
+                  action="{{ route('admin.logout') }}">
+                @csrf
+                <button type="submit">Logout</button>
+            </form>
+        </div>
+    </div>
+
+    @if(session('admin_success'))
+        <p class="success">{{ session('admin_success') }}</p>
+    @endif
+
+    @if($errors->any())
+        <p class="error">{{ $errors->first() }}</p>
+    @endif
+
+    <div class="stats">
+
+        <div class="stat">
+            <p>Total Appointments</p>
+            <h2>{{ $appointmentCount }}</h2>
+        </div>
+
+        <div class="stat">
+            <p>Open Helpdesk Requests</p>
+            <h2>{{ $openRequests }}</h2>
+        </div>
+
+    </div>
+
+    <!-- Appointments -->
+
+    <div class="card">
+        <h2>Recent Appointments</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Name / Phone</th>
+                    <th>Date</th>
+                    <th>Visit</th>
+                    <th>Status</th>
+                    <th>Update</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @forelse($appointments as $a)
+                    <tr>
+                        <td>
+                            {{ $a->name }}<br>
+                            {{ $a->phone }}
+                        </td>
+
+                        <td>
+                            {{ $a->preferred_date ? $a->preferred_date->format('d M Y') : 'Not specified' }}
+                        </td>
+
+                        <td>{{ $a->visit_type }}</td>
+                        <td>{{ $a->status }}</td>
+
+                        <td>
+                            <form class="inline" method="POST"
+                                  action="{{ route('admin.appointments.status', $a) }}">
+                                @csrf
+                                @method('PATCH')
+
+                                <select name="status">
+                                    <option value="pending" {{ $a->status == 'pending' ? 'selected' : '' }}>Pending</option>
+                                    <option value="confirmed" {{ $a->status == 'confirmed' ? 'selected' : '' }}>Confirmed</option>
+                                    <option value="completed" {{ $a->status == 'completed' ? 'selected' : '' }}>Completed</option>
+                                    <option value="cancelled" {{ $a->status == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+                                </select>
+
+                                <button type="submit">Save</button>
+                            </form>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5">No appointments yet.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Helpdesk -->
+
+    <div class="card">
+        <h2>Patient Helpdesk</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Name / Contact</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th>Update</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @forelse($requests as $q)
+                    <tr>
+                        <td>
+                            {{ $q->name }}<br>
+                            {{ $q->contact }}
+                        </td>
+
+                        <td>{{ $q->request_type }}</td>
+                        <td>{{ $q->description }}</td>
+                        <td>{{ $q->status }}</td>
+
+                        <td>
+                            <form class="inline" method="POST"
+                                  action="{{ route('admin.helpdesk.status', $q) }}">
+                                @csrf
+                                @method('PATCH')
+
+                                <select name="status">
+                                    <option value="open" {{ $q->status == 'open' ? 'selected' : '' }}>Open</option>
+                                    <option value="in_progress" {{ $q->status == 'in_progress' ? 'selected' : '' }}>In Progress</option>
+                                    <option value="resolved" {{ $q->status == 'resolved' ? 'selected' : '' }}>Resolved</option>
+                                </select>
+
+                                <button type="submit">Save</button>
+                            </form>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5">No helpdesk requests yet.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Clinic Fees -->
+
+    <div class="card">
+        <h2>Manage Clinic Fees</h2>
+
+        <form method="POST" action="{{ route('admin.fees.store') }}">
+            @csrf
+
+            <input name="service_name"
+                   placeholder="Service name" required>
+
+            <select name="category">
+                <option value="Consultation">Consultation</option>
+                <option value="Procedure">Procedure</option>
+                <option value="Diagnostic">Diagnostic</option>
+                <option value="Imaging">Imaging</option>
+            </select>
+
+            <input type="number" step="0.01" min="0"
+                   name="price" placeholder="Price ₹" required>
+
+            <button type="submit">Add Fee</button>
+        </form>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Service</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @forelse($fees as $fee)
+                    <tr>
+                        <td>{{ $fee->service_name }}</td>
+                        <td>{{ $fee->category }}</td>
+                        <td>₹{{ number_format($fee->price, 2) }}</td>
+
+                        <td>
+                            <form method="POST"
+                                  action="{{ route('admin.fees.delete', $fee) }}">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="4">No fees added yet.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+</body>
+</html>
+===== DOCTOR MIGRATION =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('doctors', function (Blueprint $table) {
+            $table->id();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('doctors');
+    }
+};
+===== DATABASE CONFIG =====
+APP_NAME="VioraCare Clinic"
+APP_ENV=local
+APP_KEY=base64:gX4e0Ggvjmu8ngqqXpxZVvBildsQht/4IhHQHDu04Sk=
+APP_DEBUG=true
+APP_URL=http://127.0.0.1:8000
+APP_LOCALE=en
+APP_FALLBACK_LOCALE=en
+APP_FAKER_LOCALE=en_IN
+LOG_CHANNEL=stack
+LOG_LEVEL=debug
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=vioracare
+DB_USERNAME=root
+DB_PASSWORD=
+SESSION_DRIVER=file
+CACHE_STORE=file
+QUEUE_CONNECTION=sync
+ADMIN_EMAIL=admin@vioracare.test
+ADMIN_PASSWORD=ChangeThis@123
